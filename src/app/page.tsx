@@ -71,6 +71,7 @@ export default function RadioPage() {
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioPaused, setAudioPaused] = useState(false);
   const [showAudioPrompt, setShowAudioPrompt] = useState(true);
+  const [liveTab, setLiveTab] = useState<"youtube" | "twitch">("youtube");
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const stopAudio = useCallback(() => {
@@ -232,9 +233,7 @@ export default function RadioPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Logo */}
           <a
-            href="https://www.youtube.com/@cristounidos"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#inicio"
             className="flex items-center gap-3 group"
           >
             <img
@@ -256,7 +255,6 @@ export default function RadioPage() {
           <nav className="hidden md:flex items-center gap-6 text-sm">
             <a href="#inicio" className="text-blue-200/70 hover:text-indigo-400 transition-colors">Inicio</a>
             <a href="#envivo" className="text-blue-200/70 hover:text-indigo-400 transition-colors">En Vivo</a>
-            <a href="#video" className="text-blue-200/70 hover:text-indigo-400 transition-colors">Video</a>
             <a href="#nosotros" className="text-blue-200/70 hover:text-indigo-400 transition-colors">Nosotros</a>
             <Button
               asChild
@@ -274,9 +272,9 @@ export default function RadioPage() {
               size="sm"
               className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold gap-2"
             >
-              <a href="https://www.youtube.com/@cristounidos" target="_blank" rel="noopener noreferrer">
-                <Youtube className="h-4 w-4" />
-                YouTube
+              <a href="#envivo">
+                <Radio className="h-4 w-4" />
+                Ver En Vivo
               </a>
             </Button>
           </nav>
@@ -298,8 +296,8 @@ export default function RadioPage() {
               size="sm"
               className="bg-indigo-600 hover:bg-indigo-500 text-white"
             >
-              <a href="https://www.youtube.com/@cristounidos" target="_blank" rel="noopener noreferrer">
-                <Youtube className="h-4 w-4" />
+              <a href="#envivo">
+                <Radio className="h-4 w-4" />
               </a>
             </Button>
           </div>
@@ -384,7 +382,7 @@ export default function RadioPage() {
               size="lg"
               className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base px-8 gap-2 shadow-lg shadow-indigo-600/25"
             >
-              <a href="#video" onClick={handleStreamActivate}>
+              <a href="#envivo" onClick={handleStreamActivate}>
                 <Radio className="h-5 w-5" />
                 Ver Transmisión
               </a>
@@ -395,9 +393,9 @@ export default function RadioPage() {
               variant="outline"
               className="border-purple-500/50 text-purple-400 hover:bg-purple-500/10 font-semibold text-base px-8 gap-2"
             >
-              <a href="https://www.youtube.com/@cristounidos" target="_blank" rel="noopener noreferrer">
-                <Youtube className="h-5 w-5" />
-                Canal de YouTube
+              <a href="#envivo" onClick={handleStreamActivate}>
+                <TwitchIcon className="h-5 w-5" />
+                Twitch En Vivo
               </a>
             </Button>
           </motion.div>
@@ -436,7 +434,7 @@ export default function RadioPage() {
         </div>
       </section>
 
-      {/* ===== TWITCH EN VIVO SECTION ===== */}
+      {/* ===== EN VIVO SECTION (YouTube + Twitch embebidos) ===== */}
       <section id="envivo" className="py-16 sm:py-24 bg-[#0a0e27] relative">
         {/* Subtle background glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[120px] -z-10" />
@@ -447,51 +445,108 @@ export default function RadioPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-10"
+            className="text-center mb-8"
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600/20 border border-red-500/30 text-red-400 text-sm font-semibold mb-4">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
               TRANSMISIÓN EN VIVO
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-purple-500 bg-clip-text text-transparent">
-                Twitch En Vivo
+              <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-purple-500 bg-clip-text text-transparent">
+                En Vivo — Sin Salir del Sitio
               </span>
             </h2>
             <p className="text-blue-200/60 text-base sm:text-lg max-w-2xl mx-auto">
-              Sintoniza nuestra transmisión en vivo las 24 horas. Música cristiana, alabanzas y la palabra de Dios sin interrupción.
+              Sintoniza nuestra transmisión en vivo las 24 horas directamente aquí. Elige la plataforma y disfruta de música cristiana, alabanzas y la palabra de Dios.
             </p>
           </motion.div>
 
+          {/* Tabs para alternar entre YouTube y Twitch */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="flex justify-center gap-3 mb-6"
+            role="tablist"
+            aria-label="Plataforma de transmisión"
+          >
+            <button
+              role="tab"
+              aria-selected={liveTab === "youtube"}
+              onClick={() => setLiveTab("youtube")}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
+                liveTab === "youtube"
+                  ? "bg-red-600 text-white shadow-lg shadow-red-600/25"
+                  : "bg-[#0d1233]/80 text-blue-200/60 border border-indigo-500/20 hover:text-white hover:border-red-500/40"
+              }`}
+            >
+              <Youtube className="h-4 w-4" />
+              YouTube Live
+            </button>
+            <button
+              role="tab"
+              aria-selected={liveTab === "twitch"}
+              onClick={() => setLiveTab("twitch")}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
+                liveTab === "twitch"
+                  ? "bg-purple-600 text-white shadow-lg shadow-purple-600/25"
+                  : "bg-[#0d1233]/80 text-blue-200/60 border border-indigo-500/20 hover:text-white hover:border-purple-500/40"
+              }`}
+            >
+              <TwitchIcon className="h-4 w-4" />
+              Twitch Live
+            </button>
+          </motion.div>
+
+          {/* Reproductor embebido 16:9 */}
           <motion.div
             initial={{ opacity: 0, y: 30, scale: 0.97 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.7 }}
           >
-            <Card className="bg-[#0d1233]/80 border border-purple-500/20 overflow-hidden shadow-2xl shadow-purple-900/10">
+            <Card className={`bg-[#0d1233]/80 overflow-hidden shadow-2xl ${
+              liveTab === "youtube" ? "border border-red-500/20 shadow-red-900/10" : "border border-purple-500/20 shadow-purple-900/10"
+            }`}>
               <CardContent className="p-0">
                 <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
-                  {twitchParent && (
+                  {liveTab === "youtube" ? (
                     <iframe
+                      key="youtube-live"
                       className="absolute inset-0 w-full h-full"
-                      src={`https://player.twitch.tv/?channel=cristounidos&parent=${twitchParent}&muted=false`}
-                      title="Radio Cristo Unidos - Twitch Live"
+                      src="https://www.youtube.com/embed/live_stream?channel=UCpPC9gP0jtrQJSjB0zDsxXg&autoplay=1&mute=1&controls=1"
+                      title="Radio Cristo Unidos - YouTube Live"
                       frameBorder="0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
                       allowFullScreen
                     />
+                  ) : (
+                    twitchParent && (
+                      <iframe
+                        key="twitch-live"
+                        className="absolute inset-0 w-full h-full"
+                        src={`https://player.twitch.tv/?channel=cristounidos&parent=${twitchParent}&muted=false`}
+                        title="Radio Cristo Unidos - Twitch Live"
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      />
+                    )
                   )}
-                  {/* Overlay to intercept clicks when audio is playing */}
+                  {/* Overlay para detener la radio al activar el stream */}
                   {audioPlaying && (
                     <div
                       className="absolute inset-0 z-10 bg-black/40 flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-black/50 transition-colors backdrop-blur-[2px]"
                       onClick={handleStreamActivate}
                     >
-                      <div className="w-14 h-14 rounded-full bg-purple-600/90 flex items-center justify-center shadow-lg">
+                      <div className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg ${
+                        liveTab === "youtube" ? "bg-red-600/90" : "bg-purple-600/90"
+                      }`}>
                         <Play className="h-7 w-7 text-white ml-1" />
                       </div>
-                      <span className="text-sm text-white/90 font-medium">Toca para activar el stream</span>
+                      <span className="text-sm text-white/90 font-medium">Toca para activar la transmisión</span>
                     </div>
                   )}
                 </div>
@@ -499,102 +554,18 @@ export default function RadioPage() {
             </Card>
           </motion.div>
 
-          {/* Twitch CTA */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+          {/* Indicador de plataforma activa */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-8 text-center"
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-4 text-center text-xs text-blue-200/40"
           >
-            <Button
-              asChild
-              size="lg"
-              className="bg-purple-600 hover:bg-purple-500 text-white font-bold text-base px-8 gap-3 shadow-lg shadow-purple-600/20"
-            >
-              <a href="https://www.twitch.tv/cristounidos" target="_blank" rel="noopener noreferrer">
-                <TwitchIcon className="h-5 w-5" />
-                Seguir en Twitch — @cristounidos
-              </a>
-            </Button>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ===== VIDEO SECTION ===== */}
-      <section id="video" className="py-16 sm:py-24 bg-[#0a0e27]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-10"
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-                Nuestra Transmisión
-              </span>
-            </h2>
-            <p className="text-blue-200/60 text-base sm:text-lg max-w-2xl mx-auto">
-              Disfruta de nuestros programas, alabanzas y mensajes de fe directamente desde nuestro canal de YouTube.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.7 }}
-          >
-            <Card className="bg-[#0d1233]/80 border border-indigo-500/20 overflow-hidden shadow-2xl shadow-indigo-900/10">
-              <CardContent className="p-0">
-                <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
-                  <iframe
-                    className="absolute inset-0 w-full h-full"
-                    src="https://www.youtube-nocookie.com/embed/Asn8ugRbEZQ?si=uHKdIdF-aFas63eQ&start=1"
-                    title="Radio Cristo Unidos - YouTube Video"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                  {/* Overlay to intercept clicks when audio is playing */}
-                  {audioPlaying && (
-                    <div
-                      className="absolute inset-0 z-10 bg-black/40 flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-black/50 transition-colors backdrop-blur-[2px]"
-                      onClick={handleStreamActivate}
-                    >
-                      <div className="w-14 h-14 rounded-full bg-red-600/90 flex items-center justify-center shadow-lg">
-                        <Play className="h-7 w-7 text-white ml-1" />
-                      </div>
-                      <span className="text-sm text-white/90 font-medium">Toca para ver el video</span>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* YouTube CTA */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-8 text-center"
-          >
-            <Button
-              asChild
-              size="lg"
-              className="bg-red-600 hover:bg-red-500 text-white font-bold text-base px-8 gap-3 shadow-lg shadow-red-600/20"
-            >
-              <a href="https://www.youtube.com/@cristounidos" target="_blank" rel="noopener noreferrer">
-                <Youtube className="h-5 w-5" />
-                Suscríbete a @cristounidos en YouTube
-              </a>
-            </Button>
-          </motion.div>
+            {liveTab === "youtube"
+              ? "Transmitiendo por YouTube · @cristounidos"
+              : "Transmitiendo por Twitch · cristounidos"}
+          </motion.p>
         </div>
       </section>
 
@@ -625,9 +596,9 @@ export default function RadioPage() {
                 asChild
                 className="bg-purple-600 hover:bg-purple-500 text-white font-semibold gap-2"
               >
-                <a href="https://www.youtube.com/@cristounidos" target="_blank" rel="noopener noreferrer">
-                  <Youtube className="h-4 w-4" />
-                  Ver en YouTube
+                <a href="#envivo" onClick={handleStreamActivate}>
+                  <Radio className="h-4 w-4" />
+                  Escuchar En Vivo
                 </a>
               </Button>
             </div>
@@ -683,17 +654,13 @@ export default function RadioPage() {
             <div className="flex flex-col items-center gap-2">
               <h4 className="font-semibold text-blue-100 mb-1">Enlaces</h4>
               <a
-                href="https://www.youtube.com/@cristounidos"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-200/50 hover:text-indigo-400 text-sm transition-colors flex items-center gap-2"
+                href="#envivo"
+                className="text-blue-200/50 hover:text-red-400 text-sm transition-colors flex items-center gap-2"
               >
-                <Youtube className="h-4 w-4" /> Canal de YouTube
+                <Youtube className="h-4 w-4" /> YouTube En Vivo
               </a>
               <a
-                href="https://www.twitch.tv/cristounidos"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#envivo"
                 className="text-blue-200/50 hover:text-purple-400 text-sm transition-colors flex items-center gap-2"
               >
                 <TwitchIcon className="h-4 w-4" /> Twitch En Vivo
@@ -701,7 +668,7 @@ export default function RadioPage() {
               <a href="#inicio" className="text-blue-200/50 hover:text-indigo-400 text-sm transition-colors">
                 Inicio
               </a>
-              <a href="#video" className="text-blue-200/50 hover:text-indigo-400 text-sm transition-colors">
+              <a href="#envivo" className="text-blue-200/50 hover:text-indigo-400 text-sm transition-colors">
                 Transmisión
               </a>
               <a href="#nosotros" className="text-blue-200/50 hover:text-indigo-400 text-sm transition-colors">
@@ -711,16 +678,16 @@ export default function RadioPage() {
 
             {/* Contact */}
             <div className="flex flex-col items-center md:items-end gap-2">
-              <h4 className="font-semibold text-blue-100 mb-1">Síguenos</h4>
+              <h4 className="font-semibold text-blue-100 mb-1">Contacto</h4>
               <Button
                 asChild
                 variant="outline"
                 size="sm"
                 className="border-purple-500/40 text-purple-400 hover:bg-purple-500/10 hover:text-purple-300 gap-2"
               >
-                <a href="https://www.twitch.tv/cristounidos" target="_blank" rel="noopener noreferrer">
+                <a href="#envivo">
                   <TwitchIcon className="h-4 w-4" />
-                  @cristounidos
+                  Transmisión En Vivo
                 </a>
               </Button>
               <Button
@@ -731,17 +698,6 @@ export default function RadioPage() {
               >
                 <a href="https://t.me/cristounidos" target="_blank" rel="noopener noreferrer">
                   <TelegramIcon className="h-4 w-4" />
-                  @cristounidos
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="border-red-600/40 text-red-400 hover:bg-red-600/10 hover:text-red-300 gap-2"
-              >
-                <a href="https://www.youtube.com/@cristounidos" target="_blank" rel="noopener noreferrer">
-                  <Youtube className="h-4 w-4" />
                   @cristounidos
                 </a>
               </Button>
